@@ -496,3 +496,64 @@ func TestBookingsCSVIsMarkedAndSafe(t *testing.T) {
 		t.Fatal(out)
 	}
 }
+
+// ---- Found in review ----
+
+// Withdrawing the rate that replaced an older one must leave the line unpriced,
+// not quietly bring back the older, lower figure.
+func TestWithdrawingANewerRateDoesNotBringBackTheOlder(t *testing.T) {
+	b := newBook(t)
+	b.add(Entry{Kind: KindRate, On: "2026-12-01", Rate: freightRate("box", BasisUnit, 1_000_00, "2026-01-01")})
+	b.add(Entry{Kind: KindRate, On: "2026-12-01", Rate: freightRate("box", BasisUnit, 1_200_00, "2026-07-01")})
+	b.add(Entry{Kind: KindWithdraw, On: "2026-12-01", Ref: "R0002", Note: "line stopped quoting it"})
+	st := b.state()
+	if c := comp(t, st.ComputeSheet(input("box", 2, "2026-06-30", "2026-07-01")), "freight"); c.RateID != "R0001" || c.AmountC != 2_000_00 {
+		t.Fatalf("before the step: %+v", c)
+	}
+	if c := comp(t, st.ComputeSheet(input("box", 2, "2026-11-30", "2026-12-01")), "freight"); c.RateID != "R0002" || c.AmountC != 2_400_00 {
+		t.Fatalf("before the withdrawal: %+v", c)
+	}
+	c := comp(t, st.ComputeSheet(input("box", 2, "2026-12-10", "2026-12-11")), "freight")
+	if c.How != "missing" || c.AmountC != 0 || !strings.Contains(c.Problem, "R0002 withdrawn from 2026-12-01") || !strings.Contains(c.Problem, "R0001 replaced by R0002 from 2026-07-01") {
+		t.Fatalf("after the withdrawal the January rate came back: %+v", c)
+	}
+	// An increase withdrawn on the day it was to start never applied: the old rate stands.
+	b.add(Entry{Kind: KindRate, On: "2026-12-01", Rate: freightRate("pallet", BasisUnit, 500_00, "2026-01-01")})
+	b.add(Entry{Kind: KindRate, On: "2026-12-01", Rate: freightRate("pallet", BasisUnit, 600_00, "2026-12-15")})
+	b.add(Entry{Kind: KindWithdraw, On: "2026-12-15", Ref: "R0004", Note: "increase called off"})
+	if c := comp(t, b.state().ComputeSheet(input("pallet", 1, "2026-12-20", "2026-12-21")), "freight"); c.RateID != "R0003" || c.AmountC != 500_00 {
+		t.Fatalf("a called-off increase: %+v", c)
+	}
+}
+
+// Nine huge lines must not wrap the total round to a negative "complete" figure.
+func TestTotalTooLargeIsNotPriced(t *testing.T) {
+	b := newBook(t)
+	const huge = 99_999_999_999_999 // ₱999,999,999,999.99, the largest rate the parser takes
+	b.add(Entry{Kind: KindRate, On: "2026-12-01", Rate: freightRate("box", BasisUnit, huge, "2026-01-01")})
+	for _, p := range []string{"P1", "P2"} {
+		for _, ch := range []string{ChargeArrastre, ChargeWharfage, ChargeStevedoring, ChargeTrucking} {
+			b.add(Entry{Kind: KindRate, On: "2026-12-01", Rate: portRate(ch, p, "box", BasisUnit, huge, "2026-01-01", true)})
+		}
+	}
+	sh := b.state().ComputeSheet(input("box", 10_300, "2026-12-22", "2026-12-24"))
+	if sh.TotalC < 0 || sh.Complete || len(sh.Missing) == 0 || !strings.Contains(comp(t, sh, "destination-trucking").Problem, "too large") {
+		t.Fatalf("total %d complete %v missing %v", sh.TotalC, sh.Complete, sh.Missing)
+	}
+}
+
+// When a correction leaves the sheet unpriced, the flag must not quote the
+// partial sum as what the card "now gives".
+func TestFlagSaysIncompleteNotAPartialTotal(t *testing.T) {
+	b := newBook(t)
+	b.fullCard()
+	book1(b, "2026-12-21T17:00", "2026-12-22", "2026-12-24")
+	b.add(Entry{Kind: KindQuote, On: "2026-12-16", Ref: "B0001"})
+	nb := *mustShip(t, b.state(), "B0001")
+	nb.Booking.Class = "crate"
+	b.add(Entry{Kind: KindCorrect, On: "2026-12-18", Ref: "B0001", Note: "crates, not containers", Booking: &nb.Booking})
+	f := flagText(b.state(), "B0001", now)
+	if !strings.Contains(f, "now gives an INCOMPLETE sheet (₱0.00 so far), not the saved ₱77,324.00") {
+		t.Fatalf("got %s", f)
+	}
+}

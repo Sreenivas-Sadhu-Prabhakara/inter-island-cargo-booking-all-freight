@@ -162,3 +162,35 @@ func TestInterfaceIsServed(t *testing.T) {
 		t.Fatalf("%d", code)
 	}
 }
+
+// A page on another site must not be able to write to the book.
+func TestCrossSiteWritesRefused(t *testing.T) {
+	ts := newTestServer(t)
+	body := `{"kind":"line","on":"2026-12-01","name":"Evil Lines"}`
+	for _, c := range []struct{ ctype, origin string }{{"text/plain", ""}, {"application/json", "https://evil.example"}} {
+		req, _ := http.NewRequest(http.MethodPost, ts.srv.URL+"/api/entry", strings.NewReader(body))
+		req.Header.Set("Content-Type", c.ctype)
+		if c.origin != "" {
+			req.Header.Set("Origin", c.origin)
+		}
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		if res.StatusCode < 400 {
+			t.Fatalf("%+v accepted: %d", c, res.StatusCode)
+		}
+	}
+	req, _ := http.NewRequest(http.MethodPost, ts.srv.URL+"/api/entry", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Origin", ts.srv.URL)
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("same-origin write refused: %d", res.StatusCode)
+	}
+}

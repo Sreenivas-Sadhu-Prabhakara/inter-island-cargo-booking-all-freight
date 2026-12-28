@@ -2,6 +2,7 @@ package cargo
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 	"unicode"
@@ -211,6 +212,9 @@ func (st *State) ComputeSheet(in SheetInput) Sheet {
 				}
 			}
 		}
+		if c.AmountC > math.MaxInt64-sh.TotalC {
+			c.How, c.AmountC, c.Problem = "missing", 0, "the total is too large for this tool"
+		}
 		if c.How == "missing" {
 			sh.Missing = append(sh.Missing, LineLabel(l.key))
 		}
@@ -280,7 +284,7 @@ func (st *State) pick(charge, line, from, to, port, class, on string) (*RateStat
 		return nil, "the line or a port is not chosen"
 	}
 	cls := NormKey(class)
-	var sameKey, cands []*RateState
+	var sameKey, same, cands []*RateState
 	for _, r := range st.Rates {
 		if r.SupersededBy != "" || r.Charge != charge {
 			continue
@@ -293,10 +297,22 @@ func (st *State) pick(charge, line, from, to, port, class, on string) (*RateStat
 			continue
 		}
 		sameKey = append(sameKey, r)
-		if NormKey(r.Class) != cls {
-			continue
+		if NormKey(r.Class) == cls {
+			same = append(same, r)
 		}
-		if r.Effective > on || (r.WithdrawnFrom != "" && on >= r.WithdrawnFrom) {
+	}
+	// A rate ends when a later one for the same charge, place and class takes
+	// effect. Withdrawing that later one does not bring the older figure back.
+	replacedBy := func(r *RateState) *RateState {
+		for _, x := range same {
+			if x.Effective > r.Effective && x.Effective <= on && (x.WithdrawnFrom == "" || x.WithdrawnFrom > x.Effective) {
+				return x
+			}
+		}
+		return nil
+	}
+	for _, r := range same {
+		if r.Effective > on || (r.WithdrawnFrom != "" && on >= r.WithdrawnFrom) || replacedBy(r) != nil {
 			continue
 		}
 		cands = append(cands, r)
@@ -308,8 +324,10 @@ func (st *State) pick(charge, line, from, to, port, class, on string) (*RateStat
 				classes = appendOnce(classes, r.Class)
 			} else if r.Effective > on {
 				later = append(later, fmt.Sprintf("%s from %s", r.ID, r.Effective))
-			} else {
+			} else if r.WithdrawnFrom != "" && on >= r.WithdrawnFrom {
 				gone = append(gone, fmt.Sprintf("%s withdrawn from %s", r.ID, r.WithdrawnFrom))
+			} else if x := replacedBy(r); x != nil {
+				gone = append(gone, fmt.Sprintf("%s replaced by %s from %s", r.ID, x.ID, x.Effective))
 			}
 		}
 		msg := fmt.Sprintf("no %s rate on the card for %q on %s", what, class, on)

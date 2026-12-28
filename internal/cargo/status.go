@@ -66,8 +66,12 @@ func (st *State) Flags(s *Shipment, now time.Time) []Flag {
 	if s.Quote != nil {
 		cur := st.ComputeSheet(s.Input(s.Quote.Choices))
 		if diff := SheetDiff(s.Quote.Sheet, cur); len(diff) > 0 {
+			gives := FormatPesos(cur.TotalC)
+			if !cur.Complete {
+				gives = "an INCOMPLETE sheet (" + gives + " so far)"
+			}
 			amber("The rate card now gives %s, not the saved %s: %s. Save the cost sheet again if the new figures apply",
-				FormatPesos(cur.TotalC), FormatPesos(s.Quote.Sheet.TotalC), strings.Join(diff, "; "))
+				gives, FormatPesos(s.Quote.Sheet.TotalC), strings.Join(diff, "; "))
 		}
 	}
 	return out

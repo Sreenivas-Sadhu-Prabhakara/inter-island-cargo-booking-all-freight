@@ -191,7 +191,7 @@
     });
     var c = byId("book-counts"); clear(c);
     if (list.length) c.appendChild(counts([["Act now", red, red ? "red" : ""], ["To check", amber, amber ? "amber" : ""],
-      ["At sea", sea, ""], ["Waiting for pickup", wait, ""], ["Bookings", list.length + " checked", "green"]]));
+      ["At sea", sea, ""], ["Waiting for pickup", wait, ""], ["Bookings", list.length, ""]]));
     byId("book-empty").hidden = list.length > 0;
     var rows = list.slice().reverse().map(function (s) {
       var b = s.booking, tr = el("tr"), st = STATUS[s.status] || [s.status, ""];

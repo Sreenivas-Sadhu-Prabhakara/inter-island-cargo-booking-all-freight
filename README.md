@@ -36,6 +36,8 @@ free open-source tools for micro and small businesses.
   **checked** it against the line's or port's own current tariff. A row can be
   corrected (a new row supersedes it, both stay visible), marked checked, or
   withdrawn from a date (which may be a future date the line announced).
+  Withdrawing a rate does not bring back the older rate it replaced: from
+  that date the line is *not priced* until you add the rate that now applies.
 - **All-in cost sheet,** for a booking or for a shipment not yet booked. Nine
   lines: freight, then arrastre, wharfage, stevedoring and trucking at the
   origin and at the destination. Freight and origin charges are read at the
