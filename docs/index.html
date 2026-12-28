@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Inter-Island Cargo Booking &amp; All-In Freight Cost Sheet · Open MSME</title>
+<meta name="description" content="A free, offline booking register and all-in freight cost sheet for Philippine inter-island shippers: track each booking from cutoff to consignee pickup, keep a dated rate card per line and port, and add freight, arrastre, wharfage, stevedoring and trucking at both ends.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Inter-Island Cargo <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Logistics · Philippines · RORO and coastal cargo</p>
+    <h1>Inter-island cargo bookings and the all-in cost of each shipment</h1>
+    <p class="lede">Coastal cargo means juggling line rates, voyage cutoffs, bills of lading and consignee pickup, while the true landed cost (freight plus arrastre, wharfage and trucking at both ends) stays hidden until the bills come. This tool keeps the bookings and the rates in one book on your own computer and adds the cost up line by line, saying plainly when a charge is missing.</p>
+    <div class="who">
+      <span class="pill">Shippers and small forwarders: boxes, pallets, LCL, containers</span>
+      <span class="pill reg">PPA cargo-handling tariffs · your line's bill of lading</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Booking register</h3><p>Line, vessel and voyage, ports, cargo cutoff in Philippine time, ETD and ETA, shipper, consignee, cargo, and the BL number. Status moves forward one step at a time: booked, received at the pier, sailed, arrived, picked up. A shut-out cargo is rolled to the next voyage, with the reason kept.</p></div>
+      <div class="feat"><h3>What needs attention</h3><p>A cutoff passed with the cargo not at the pier, cargo received after the cutoff, an ETA passed with no arrival, cargo waiting for the consignee and for how long, no BL number after sailing, and a cost sheet that is missing, incomplete, DRAFT or out of date.</p></div>
+      <div class="feat"><h3>Dated rate card</h3><p>Freight per line and route; arrastre, wharfage, stevedoring and trucking per port. Each row has a cargo class, a basis (per piece, kg, cbm, revenue ton or shipment), a minimum, an effective date, where the figure came from, VAT, and whether you have checked it.</p></div>
+      <div class="feat"><h3>All-in cost sheet</h3><p>Nine lines: freight, then four charges at each end. Each comes from the card, as a one-off amount someone quoted, or is marked not charged with a reason. Until all nine are settled the sheet says INCOMPLETE, never "all-in".</p></div>
+      <div class="feat"><h3>Rates read on the right day</h3><p>Freight and origin charges at the sailing date, destination charges at the arrival date. A rate that starts later is named, not used. A rate you have not checked stamps the sheet DRAFT.</p></div>
+      <div class="feat"><h3>Nothing is overwritten</h3><p>A correction is a new entry that supersedes and stays visible. A saved cost sheet keeps its figures; when the card changes, the booking is flagged with the new figure. Every entry is chained with SHA-256 to the one before it.</p></div>
+    </div>
+
+    <h2>Who it's for</h2>
+    <p>Philippine micro and small shippers and forwarders who send boxes, pallets, LCL and containers island to island by RORO and coastal lines, and who today keep bookings in chat threads and underquote because the port and trucking charges arrive later.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>The line, the people and every rate below are invented to show the arithmetic. Do not copy them: type your own line's quote and your ports' own tariffs.</p>
+    <p>Three pallets of canned goods, 1,450.5 kg and 4.2 cbm, from Manila North Port to Cebu on MV Example Star, sailing 30 December, arriving 1 January. The card holds:</p>
+    <ul>
+      <li>Freight, pallet, <strong>₱1,350 per revenue ton</strong>, minimum ₱1,500. Revenue ton (W/M) is the greater of weight in metric tons and volume in cubic metres: 1.4505 t against 4.2 cbm, so it is charged by measure: 4.2 × 1,350 = <strong>₱5,670.00</strong>.</li>
+      <li>Arrastre at Manila North Port, ₱180 per pallet, <em>not yet checked</em>: 3 × 180 = <strong>₱540.00</strong>.</li>
+      <li>Wharfage at Manila North Port is not on the card. The port's billing clerk quoted ₱95.50, typed as a one-off amount with who said so: <strong>₱95.50</strong>.</li>
+      <li>Stevedoring at both ends: marked not charged, "included in the line's freight": <strong>₱0.00</strong> each.</li>
+      <li>Trucking to Manila North Port, ₱3,500 per shipment: <strong>₱3,500.00</strong>.</li>
+      <li>Arrastre at Cebu ₱150 per pallet: 3 × 150 = <strong>₱450.00</strong>. Wharfage at Cebu ₱40 per pallet: <strong>₱120.00</strong>. Trucking from Cebu, ₱2,800 per shipment: <strong>₱2,800.00</strong>.</li>
+    </ul>
+    <p>All-in: 5,670 + 540 + 95.50 + 3,500 + 450 + 120 + 2,800 = <strong>₱13,175.50</strong>, or ₱4,391.83 a pallet. The sheet is stamped <strong>DRAFT</strong> because the North Port arrastre has not been checked. Before the wharfage and stevedoring were settled it read "INCOMPLETE: ₱13,080.00 so far", naming the three lines still to price.</p>
+    <p>Later the arrastre turns out to be ₱185, not ₱180. Before the correction is saved the tool says B0001's saved sheet used that rate. Afterwards B0001 is flagged: "the rate card now gives ₱13,190.50, not the saved ₱13,175.50: arrastre at origin, saved ₱540.00, now ₱555.00".</p>
+
+    <h2>The rules behind it</h2>
+    <p>There is no single national arrastre or wharfage rate in the Philippines. The <strong>Philippine Ports Authority</strong> approves cargo-handling (arrastre) and ship-handling (stevedoring) rates port by port. For Manila North Port, the main domestic terminal, <strong>Memorandum Circulars 018-2025 and 019-2025</strong> raised them in two steps in 2026, under <strong>Administrative Order 02-2018</strong>, which governs how rates are adjusted.</p>
+    <p>As an example only, a shipping-news report of those circulars gives these North Port figures from 1 July 2026 (<a href="https://portcalls.com/ppa-issues-increased-north-port-fees-that-take-effect-jan-1">PortCalls</a>; one source, the port authority's own site could not be opened; checked 22 December 2026). <strong>Check current rules</strong> before you use any of them:</p>
+    <ul>
+      <li>Arrastre, container over 10 to 20 ft: ₱1,758 loaded, ₱702 empty.</li>
+      <li>Arrastre, container over 35 to 40 ft: ₱3,516 loaded, ₱1,408 empty.</li>
+      <li>Stevedoring, container over 35 to 40 ft: ₱573.</li>
+    </ul>
+    <p>Domestic wharfage rates, and rates at any other port, were not collected. The tool ships with no rates at all: you type each one from the line's quote or the port's posted tariff, with its date and source.</p>
+    <p>The tool records the <strong>bill of lading</strong> number your line issues. It does not produce or interpret a bill of lading or the line's terms of carriage. The cost sheet and the CSV are <strong>this tool's own working layouts</strong>, not an invoice, an official receipt or a form prescribed by the PPA, MARINA or any line.</p>
+
+    <h2>Install and run</h2>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/inter-island-cargo-booking-all-freight.git
+cd inter-island-cargo-booking-all-freight
+go build -o cargo-book .
+./cargo-book            # then open http://127.0.0.1:8080
+./cargo-book -addr 127.0.0.1:9000 -data /path/to/book.json</code></pre>
+    <p>Go 1.25 or later, standard library only. It listens on the loopback address and makes no outbound connection. Your book is one JSON file that only your own user account can read.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It ships with no tariff and cannot tell you a rate is right, only which one it used, from when and from where.</li>
+      <li>It does not work out VAT; it warns when a sheet mixes VAT-inclusive and VAT-exclusive figures.</li>
+      <li>One cargo class per booking. Storage, demurrage, insurance, documentation fees and fuel surcharges are not separate lines.</li>
+      <li>It does not book with a line, message a consignee or track a vessel. Every status is what you record.</li>
+      <li>The book lives on one computer. Nothing syncs between machines.</li>
+    </ul>
+    <p>For the chargeable weight of cartons, see the <a href="https://sreenivas-sadhu-prabhakara.github.io/volumetric-weight-carton-cube-optimizer/">Volumetric Weight &amp; Carton-Cube Optimizer</a>. For a demurrage dispute, the <a href="https://sreenivas-sadhu-prabhakara.github.io/detention-demurrage-claim-capturer/">Detention &amp; Demurrage Claim Capturer</a>.</p>
+
+    <div class="note">Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>, free open-source tools for micro and small businesses. MIT licensed.</div>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

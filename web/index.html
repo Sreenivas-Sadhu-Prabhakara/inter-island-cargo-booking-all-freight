@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Inter-Island Cargo Booking &amp; All-In Freight Cost Sheet · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Inter-Island Cargo <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Logistics · Philippines · RORO and coastal cargo</p>
+    <h1>Inter-island cargo bookings and the all-in cost of each shipment</h1>
+    <p class="lede">Keep every booking from the line's cutoff to the consignee's pickup, keep a dated rate card per line, route and port, and add freight, arrastre, wharfage, stevedoring and trucking at both ends into one cost sheet that says plainly when a charge is missing.</p>
+    <div class="who">
+      <span class="pill">Shippers and small forwarders, boxes, pallets, LCL and containers</span>
+      <span class="pill reg">PPA cargo-handling tariffs · your line's bill of lading</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="note">One book on this computer, in Philippine time. Nothing is sent to any line, port or person, and nothing syncs between machines. Every rate is the one you typed: no tariff ships with the tool.</p>
+
+  <div class="banner" id="health" role="alert" hidden></div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="bookings" aria-pressed="true">Bookings</button>
+    <button type="button" data-tab="book" aria-pressed="false">New booking</button>
+    <button type="button" data-tab="sheet" aria-pressed="false">Cost sheet</button>
+    <button type="button" data-tab="rates" aria-pressed="false">Rate card</button>
+    <button type="button" data-tab="setup" aria-pressed="false">Lines, ports &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── bookings ───────── -->
+  <section class="card panel" id="panel-bookings">
+    <h2>Booking register</h2>
+    <p class="hint" id="asof"></p>
+    <div id="book-counts"></div>
+    <div id="book-list"></div>
+    <p class="empty" id="book-empty" hidden>No bookings yet. Add your shipping lines and ports under <strong>Lines, ports &amp; data</strong>, then book a shipment.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="csv-link" href="/api/bookings.csv" download>Download the register (CSV)</a>
+    </div>
+    <p class="layout-note">The CSV is this tool's own working layout, not a form prescribed by the Philippine Ports Authority, MARINA or any line.</p>
+    <div id="detail"></div>
+  </section>
+
+  <!-- ───────── new booking ───────── -->
+  <section class="card panel" id="panel-book" hidden>
+    <h2>Book a shipment</h2>
+    <p class="empty" id="book-needs" hidden>Add at least one shipping line and two ports under <strong>Lines, ports &amp; data</strong> first.</p>
+    <form id="book-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="b-line">Shipping line</label><select id="b-line" required></select></div>
+        <div class="field"><label for="b-from">Port of loading</label><select id="b-from" required></select></div>
+        <div class="field"><label for="b-to">Port of discharge</label><select id="b-to" required></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="b-vessel">Vessel</label><div class="inp"><input type="text" id="b-vessel" required maxlength="200" placeholder="vessel name"></div></div>
+        <div class="field"><label for="b-voyage">Voyage <span class="hint">if the line gave one</span></label><div class="inp"><input type="text" id="b-voyage" maxlength="200" placeholder="voyage no."></div></div>
+        <div class="field"><label for="b-on">Booked on</label><div class="inp"><input type="date" id="b-on" required></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="b-cutoff">Cargo cutoff <span class="hint">Philippine time</span></label><div class="inp"><input type="datetime-local" id="b-cutoff" required></div></div>
+        <div class="field"><label for="b-etd">Sailing date (ETD)</label><div class="inp"><input type="date" id="b-etd" required></div></div>
+        <div class="field"><label for="b-eta">Arrival date (ETA)</label><div class="inp"><input type="date" id="b-eta" required></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="b-shipper">Shipper</label><div class="inp"><input type="text" id="b-shipper" required maxlength="200" placeholder="who sends"></div></div>
+        <div class="field"><label for="b-consignee">Consignee <span class="hint">who picks up</span></label><div class="inp"><input type="text" id="b-consignee" required maxlength="200" placeholder="who receives"></div></div>
+      </div>
+      <div class="field"><label for="b-goods">Goods <span class="hint">said to contain</span></label><div class="inp"><input type="text" id="b-goods" maxlength="200" placeholder="description of goods"></div></div>
+      <div class="row2">
+        <div class="field"><label for="b-class">Cargo class <span class="hint">must match the rate card's wording</span></label><div class="inp"><input type="text" id="b-class" required maxlength="200" list="classes" placeholder="e.g. pallet, 20ft loaded"></div></div>
+        <div class="field"><label for="b-count">Pieces <span class="hint">containers, pallets, boxes</span></label><div class="inp"><input type="number" id="b-count" min="1" max="100000" step="1" required></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="b-weight">Gross weight <span class="hint">needed for per-kg and W/M rates</span></label><div class="inp has-suf"><input type="text" id="b-weight" inputmode="decimal" placeholder="0.000"><span class="suf">kg</span></div></div>
+        <div class="field"><label for="b-volume">Volume <span class="hint">needed for per-cbm and W/M rates</span></label><div class="inp has-suf"><input type="text" id="b-volume" inputmode="decimal" placeholder="0.000"><span class="suf">cbm</span></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Book it</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── cost sheet ───────── -->
+  <section class="card panel" id="panel-sheet" hidden>
+    <h2>All-in cost sheet</h2>
+    <div class="field">
+      <label for="s-source">Price</label>
+      <select id="s-source"></select>
+    </div>
+    <div id="s-booking-facts"></div>
+    <div id="s-adhoc">
+      <div class="row3">
+        <div class="field"><label for="s-line">Shipping line</label><select id="s-line"></select></div>
+        <div class="field"><label for="s-from">Port of loading</label><select id="s-from"></select></div>
+        <div class="field"><label for="s-to">Port of discharge</label><select id="s-to"></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="s-class">Cargo class</label><div class="inp"><input type="text" id="s-class" maxlength="200" list="classes" placeholder="e.g. pallet"></div></div>
+        <div class="field"><label for="s-count">Pieces</label><div class="inp"><input type="number" id="s-count" min="1" max="100000" step="1"></div></div>
+        <div class="field"><label for="s-etd">Sailing date</label><div class="inp"><input type="date" id="s-etd"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="s-weight">Weight</label><div class="inp has-suf"><input type="text" id="s-weight" inputmode="decimal" placeholder="0.000"><span class="suf">kg</span></div></div>
+        <div class="field"><label for="s-volume">Volume</label><div class="inp has-suf"><input type="text" id="s-volume" inputmode="decimal" placeholder="0.000"><span class="suf">cbm</span></div></div>
+        <div class="field"><label for="s-eta">Arrival date</label><div class="inp"><input type="date" id="s-eta"></div></div>
+      </div>
+    </div>
+    <h3 class="sub">How each line is priced</h3>
+    <p class="hint">Each of the nine lines comes from the rate card unless you say otherwise. A line you mark not charged needs a reason; a one-off amount needs who quoted it. Changing the shipment clears these choices.</p>
+    <div id="s-choices"></div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="s-run">Work it out</button>
+      <button class="btn ghost" type="button" id="s-save" hidden>Save to this booking</button>
+      <button class="btn ghost" type="button" id="s-print" hidden>Print</button>
+    </div>
+    <div id="s-result"></div>
+  </section>
+
+  <!-- ───────── rate card ───────── -->
+  <section class="card panel" id="panel-rates" hidden>
+    <h2>Rate card</h2>
+    <p class="hint">There is no single national rate: the Philippine Ports Authority approves arrastre and stevedoring rates port by port, and lines set their own freight. Type each figure from the line's quote or the port's posted tariff, with its effective date. A rate not yet checked against that document stamps every cost sheet that uses it DRAFT.</p>
+    <form id="rate-form" autocomplete="off">
+      <p class="warnline" id="r-fixing" hidden></p>
+      <div class="row3">
+        <div class="field"><label for="r-charge">Charge</label>
+          <select id="r-charge" required>
+            <option value="freight">Freight (line, route)</option>
+            <option value="arrastre">Arrastre (port)</option>
+            <option value="wharfage">Wharfage (port)</option>
+            <option value="stevedoring">Stevedoring (port)</option>
+            <option value="trucking">Trucking (to or from a port)</option>
+          </select>
+        </div>
+        <div class="field r-freight"><label for="r-line">Shipping line</label><select id="r-line"></select></div>
+        <div class="field r-port"><label for="r-port">Port</label><select id="r-port"></select></div>
+      </div>
+      <div class="row2 r-freight">
+        <div class="field"><label for="r-from">Port of loading</label><select id="r-from"></select></div>
+        <div class="field"><label for="r-to">Port of discharge</label><select id="r-to"></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="r-class">Cargo class</label><div class="inp"><input type="text" id="r-class" required maxlength="200" list="classes" placeholder="e.g. 20ft loaded"></div></div>
+        <div class="field"><label for="r-basis">Charged per</label>
+          <select id="r-basis" required>
+            <option value="unit">piece (container, pallet, box)</option>
+            <option value="kg">kilogram</option>
+            <option value="cbm">cubic metre</option>
+            <option value="rt">revenue ton (weight or measure, the greater)</option>
+            <option value="shipment">shipment (flat)</option>
+          </select>
+        </div>
+        <div class="field"><label for="r-effective">Effective from</label><div class="inp"><input type="date" id="r-effective" required></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="r-rate">Rate</label><div class="inp has-pre"><span class="pre">₱</span><input type="text" id="r-rate" inputmode="decimal" required placeholder="0.00"></div></div>
+        <div class="field"><label for="r-min">Minimum charge <span class="hint">blank if none</span></label><div class="inp has-pre"><span class="pre">₱</span><input type="text" id="r-min" inputmode="decimal" placeholder="0.00"></div></div>
+        <div class="field"><label for="r-vat">VAT</label>
+          <select id="r-vat" required>
+            <option value="">Choose…</option>
+            <option value="incl">included in the rate</option>
+            <option value="excl">not included</option>
+            <option value="unknown">the source does not say</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label for="r-source">Where the figure came from <span class="hint">the quote, tariff or circular, and its date</span></label><div class="inp"><input type="text" id="r-source" required maxlength="200" placeholder="e.g. line's quote of 12 Dec, port's posted tariff"></div></div>
+      <div class="toggles"><label><input type="checkbox" id="r-checked"> I have checked this figure against the line's or port's own current tariff or quote</label></div>
+      <div class="field" id="r-note-field" hidden><label for="r-note">What was wrong with the row it corrects</label><div class="inp"><input type="text" id="r-note" maxlength="200"></div></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="r-submit">Add to the card</button>
+        <button class="btn ghost" type="button" id="r-cancel" hidden>Stop correcting</button>
+      </div>
+    </form>
+    <h3 class="sub">On the card</h3>
+    <div id="rate-list"></div>
+    <div id="rate-act"></div>
+  </section>
+
+  <!-- ───────── lines, ports & data ───────── -->
+  <section class="card panel" id="panel-setup" hidden>
+    <h2>Shipping lines and ports</h2>
+    <div class="row2">
+      <form id="line-form" class="act" autocomplete="off">
+        <h4>Add a shipping line</h4>
+        <div class="field"><label for="l-name">Name</label><div class="inp"><input type="text" id="l-name" required maxlength="200" placeholder="as the line names itself"></div></div>
+        <button class="btn primary" type="submit">Add line</button>
+        <ul class="plain" id="line-list"></ul>
+      </form>
+      <form id="port-form" class="act" autocomplete="off">
+        <h4>Add a port or terminal</h4>
+        <div class="field"><label for="p-name">Name</label><div class="inp"><input type="text" id="p-name" required maxlength="200" placeholder="e.g. port and terminal"></div></div>
+        <button class="btn primary" type="submit">Add port</button>
+        <ul class="plain" id="port-list"></ul>
+      </form>
+    </div>
+    <p class="hint">Names are compared without case, spaces or punctuation, so one line or port cannot be entered twice under two spellings. Nothing here can be renamed or deleted: the book is append-only.</p>
+    <h3 class="sub">The book</h3>
+    <dl class="facts" id="book-facts"></dl>
+    <p class="hint">Every entry is chained to the one before it with SHA-256. The tool re-walks the chain on every load and names the first entry that was changed, removed or moved. That detects edits to the file; it cannot stop someone who can write the file from replacing it with another whole book, so keep a backup elsewhere.</p>
+  </section>
+
+  <datalist id="classes"></datalist>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
